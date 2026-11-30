@@ -163,6 +163,15 @@ engine.render = () => {
     context.restore();
   }
   inventory.render(context);
+  ui.renderGameplayHUD(
+    context,
+    LEVELS[levelManager.currentLevel],
+    inventory,
+    survival,
+    campfire,
+    levelManager.currentLevel === 2 ? weather : null,
+    levelManager.currentLevel === 2 ? blizzard : null
+  );
   tutorial.update(context);
   if (levelManager.currentLevel === 2) {
     weather.render(context);

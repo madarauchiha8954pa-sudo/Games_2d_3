@@ -33,6 +33,38 @@ export class GameUI {
     context.fillText(text, x, y + 3);
   }
 
+  renderGameplayHUD(context, level, inventory, survival, campfire, weather = null, blizzard = null) {
+    context.save();
+    context.fillStyle = "rgba(7,25,35,0.82)";
+    context.fillRect(350, 22, 580, 74);
+    context.textAlign = "center";
+    context.fillStyle = "#dcecf3";
+    context.font = "bold 14px Trebuchet MS";
+    context.fillText(level.name, 640, 43);
+    context.font = "12px Trebuchet MS";
+    context.fillStyle = "#f0f7f8";
+    context.fillText(
+      `Wood ${inventory.items.firewood}/${level.firewoodRequired}   Food ${inventory.items.food}/${level.foodRequired}   Medicine ${inventory.items.medicine}/${level.medicineRequired}`,
+      640, 65
+    );
+    context.fillStyle = campfire.active ? "#ffd66b" : "#96a5aa";
+    context.fillText(
+      `${campfire.active ? "CAMPFIRE ACTIVE" : "CAMPFIRE OUT"}  Fuel ${Math.round(campfire.fuel)}%`,
+      640, 84
+    );
+    context.textAlign = "left";
+    if (weather) {
+      context.fillStyle = "#dcecf3";
+      context.font = "bold 12px Trebuchet MS";
+      context.fillText(`Weather: ${weather.current.name}`, 350, 112);
+    }
+    if (blizzard && blizzard.state !== "clear") {
+      context.fillStyle = blizzard.state === "active" ? "#f05d67" : "#ffd66b";
+      context.fillText(`Blizzard: ${blizzard.state.toUpperCase()}, ESC: Pause`, 350, 128);
+    }
+    context.restore();
+  }
+
   renderPause(context) {
     context.fillStyle = "rgba(3,14,20,0.72)";
     context.fillRect(0, 0, this.canvas.width, this.canvas.height);
