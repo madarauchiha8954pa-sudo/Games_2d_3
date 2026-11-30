@@ -52,6 +52,11 @@ export class GameUI {
       `${campfire.active ? "CAMPFIRE ACTIVE" : "CAMPFIRE OUT"}  Fuel ${Math.round(campfire.fuel)}%`,
       640, 84
     );
+    context.fillStyle = "#dcecf3";
+    context.font = "bold 11px Trebuchet MS";
+    context.textAlign = "right";
+    context.fillText("Q: MUTE", 920, 112);
+    context.textAlign = "left";
     context.textAlign = "left";
     if (weather) {
       context.fillStyle = "#dcecf3";

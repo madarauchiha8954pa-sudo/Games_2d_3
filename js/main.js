@@ -247,6 +247,7 @@ engine.render = () => {
 };
 
 window.addEventListener("keydown", (event) => {
+  if (event.code === "KeyQ") audio.toggleMute();
   if (event.code === "Escape") {
     if (state.is("playing")) state.set("paused");
     else if (state.is("paused")) state.set("playing");

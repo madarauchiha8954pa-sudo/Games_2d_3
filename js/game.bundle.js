@@ -800,6 +800,11 @@
         640,
         84
       );
+      context2.fillStyle = "#dcecf3";
+      context2.font = "bold 11px Trebuchet MS";
+      context2.textAlign = "right";
+      context2.fillText("Q: MUTE", 920, 112);
+      context2.textAlign = "left";
       context2.textAlign = "left";
       if (weather2) {
         context2.fillStyle = "#dcecf3";
@@ -1403,6 +1408,7 @@
     }
   };
   window.addEventListener("keydown", (event) => {
+    if (event.code === "KeyQ") audio.toggleMute();
     if (event.code === "Escape") {
       if (state.is("playing")) state.set("paused");
       else if (state.is("paused")) state.set("playing");
