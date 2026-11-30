@@ -67,6 +67,7 @@
       temperatureMinimum: 18,
       temperatureMaximum: 38,
       healthLossPerSecond: 3.2,
+      starvationHealthLossPerSecond: 12,
       hungerGainPerSecond: 0.8,
       foodHungerRestore: 28,
       medicineHealthRestore: 35
@@ -103,7 +104,9 @@
         { x: 410, y: 230, width: 58, height: 118, solid: true, kind: "tree" },
         { x: 610, y: 460, width: 100, height: 55, solid: true, kind: "rock" },
         { x: 920, y: 260, width: 70, height: 130, solid: true, kind: "tree" },
-        { x: 1040, y: 520, width: 90, height: 48, solid: true, kind: "ice" }
+        { x: 1040, y: 520, width: 90, height: 48, solid: true, kind: "ice" },
+        { x: 100, y: 580, width: 180, height: 110, solid: true, kind: "shelter" },
+        { x: 1010, y: 150, width: 170, height: 125, solid: true, kind: "shelter" }
       ] : [
         { x: 150, y: 330, width: 60, height: 110, solid: true, kind: "tree" },
         { x: 710, y: 300, width: 58, height: 118, solid: true, kind: "tree" },
@@ -150,6 +153,7 @@
       context2.fill();
       this.renderCamp(context2);
       for (const obstacle of this.obstacles) {
+        if (obstacle.kind === "shelter") continue;
         context2.save();
         if (obstacle.kind === "tree") {
           context2.fillStyle = "#4b3328";
@@ -383,7 +387,12 @@
       if (this.temperature < CONFIG.survival.temperatureDanger) {
         this.health = Math.max(0, this.health - CONFIG.survival.healthLossPerSecond * (CONFIG.survival.temperatureDanger - this.temperature) / 12 * dt);
       }
-      if (this.hunger >= 100) this.health = Math.max(0, this.health - 1.2 * dt);
+      if (this.hunger >= 100) {
+        this.health = Math.max(
+          0,
+          this.health - CONFIG.survival.starvationHealthLossPerSecond * dt
+        );
+      }
     }
     eat() {
       if (this.hunger <= 0) return false;
@@ -679,7 +688,7 @@
     2: {
       name: "FROZEN WILDERNESS",
       subtitle: "Endure the wind beyond camp",
-      player: { x: 150, y: 610 },
+      player: { x: 150, y: 520 },
       firewoodRequired: 4,
       foodRequired: 3,
       medicineRequired: 1,
@@ -1061,9 +1070,11 @@
       ] : [];
     }
     contains(entity) {
-      return this.shelters.find(
-        (shelter) => entity.x >= shelter.x && entity.x <= shelter.x + shelter.width && entity.y >= shelter.y && entity.y <= shelter.y + shelter.height
-      ) || null;
+      return this.shelters.find((shelter) => {
+        const insideStructure = entity.x >= shelter.x && entity.x <= shelter.x + shelter.width && entity.y >= shelter.y && entity.y <= shelter.y + shelter.height;
+        const nearStructure = entity.x >= shelter.x - 72 && entity.x <= shelter.x + shelter.width + 72 && entity.y >= shelter.y - 72 && entity.y <= shelter.y + shelter.height + 72;
+        return nearStructure && !insideStructure;
+      }) || null;
     }
     render(context2) {
       for (const shelter of this.shelters) {
@@ -1224,7 +1235,9 @@
       { x: 410, y: 230, width: 58, height: 118, solid: true, kind: "tree" },
       { x: 610, y: 460, width: 100, height: 55, solid: true, kind: "rock" },
       { x: 920, y: 260, width: 70, height: 130, solid: true, kind: "tree" },
-      { x: 1040, y: 520, width: 90, height: 48, solid: true, kind: "ice" }
+      { x: 1040, y: 520, width: 90, height: 48, solid: true, kind: "ice" },
+      { x: 100, y: 580, width: 180, height: 110, solid: true, kind: "shelter" },
+      { x: 1010, y: 150, width: 170, height: 125, solid: true, kind: "shelter" }
     ] : [
       { x: 150, y: 330, width: 60, height: 110, solid: true, kind: "tree" },
       { x: 710, y: 300, width: 58, height: 118, solid: true, kind: "tree" },
@@ -1397,13 +1410,17 @@
       context.textAlign = "center";
       context.fillStyle = "#fff0f0";
       context.font = "bold 16px Trebuchet MS";
-      context.fillText("SURVIVAL DANGER - WARM UP", 640, 104);
+      context.fillText(
+        survival.hunger > 75 ? "SURVIVAL DANGER - EAT / WARM UP" : "SURVIVAL DANGER - WARM UP",
+        640,
+        104
+      );
       context.restore();
     }
     if (state.is("paused")) ui.renderPause(context);
     if (state.is("complete")) ui.renderCompletion(context, LEVELS[levelManager.currentLevel].name);
     if (state.is("failed")) {
-      const reason = survival.temperature <= 0 ? "Body temperature reached a critical zero." : "Health reached zero.";
+      const reason = survival.temperature <= 0 ? "Body temperature reached a critical zero." : survival.hunger >= 100 ? "Starvation caused your health to reach zero." : "Health reached zero.";
       ui.renderFailure(context, reason);
     }
   };

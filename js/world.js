@@ -20,7 +20,9 @@ export class World {
       { x: 410, y: 230, width: 58, height: 118, solid: true, kind: "tree" },
       { x: 610, y: 460, width: 100, height: 55, solid: true, kind: "rock" },
       { x: 920, y: 260, width: 70, height: 130, solid: true, kind: "tree" },
-      { x: 1040, y: 520, width: 90, height: 48, solid: true, kind: "ice" }
+      { x: 1040, y: 520, width: 90, height: 48, solid: true, kind: "ice" },
+      { x: 100, y: 580, width: 180, height: 110, solid: true, kind: "shelter" },
+      { x: 1010, y: 150, width: 170, height: 125, solid: true, kind: "shelter" }
     ] : [
       { x: 150, y: 330, width: 60, height: 110, solid: true, kind: "tree" },
       { x: 710, y: 300, width: 58, height: 118, solid: true, kind: "tree" },
@@ -71,6 +73,7 @@ export class World {
 
     this.renderCamp(context);
     for (const obstacle of this.obstacles) {
+      if (obstacle.kind === "shelter") continue;
       context.save();
       if (obstacle.kind === "tree") {
         context.fillStyle = "#4b3328";

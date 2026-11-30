@@ -15,7 +15,10 @@ export class SurvivalStatus {
       this.health = Math.max(0, this.health -
         CONFIG.survival.healthLossPerSecond * (CONFIG.survival.temperatureDanger - this.temperature) / 12 * dt);
     }
-    if (this.hunger >= 100) this.health = Math.max(0, this.health - 1.2 * dt);
+    if (this.hunger >= 100) {
+      this.health = Math.max(0,
+        this.health - CONFIG.survival.starvationHealthLossPerSecond * dt);
+    }
   }
   eat() {
     if (this.hunger <= 0) return false;

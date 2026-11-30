@@ -14,10 +14,15 @@ export class ShelterManager {
   }
 
   contains(entity) {
-    return this.shelters.find((shelter) =>
-      entity.x >= shelter.x && entity.x <= shelter.x + shelter.width &&
-      entity.y >= shelter.y && entity.y <= shelter.y + shelter.height
-    ) || null;
+    return this.shelters.find((shelter) => {
+      const insideStructure =
+        entity.x >= shelter.x && entity.x <= shelter.x + shelter.width &&
+        entity.y >= shelter.y && entity.y <= shelter.y + shelter.height;
+      const nearStructure =
+        entity.x >= shelter.x - 72 && entity.x <= shelter.x + shelter.width + 72 &&
+        entity.y >= shelter.y - 72 && entity.y <= shelter.y + shelter.height + 72;
+      return nearStructure && !insideStructure;
+    }) || null;
   }
 
   render(context) {

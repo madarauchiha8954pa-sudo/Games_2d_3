@@ -13,6 +13,7 @@ export const CONFIG = Object.freeze({
     temperatureMinimum: 18,
     temperatureMaximum: 38,
     healthLossPerSecond: 3.2,
+    starvationHealthLossPerSecond: 12,
     hungerGainPerSecond: 0.8,
     foodHungerRestore: 28,
     medicineHealthRestore: 35

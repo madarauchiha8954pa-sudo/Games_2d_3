@@ -16,7 +16,7 @@ export const LEVELS = {
   2: {
     name: "FROZEN WILDERNESS",
     subtitle: "Endure the wind beyond camp",
-    player: { x: 150, y: 610 },
+    player: { x: 150, y: 520 },
     firewoodRequired: 4,
     foodRequired: 3,
     medicineRequired: 1,
