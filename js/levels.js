@@ -21,10 +21,10 @@ export const LEVELS = {
     foodRequired: 3,
     medicineRequired: 1,
     resources: [
-      { type: "firewood", x: 220, y: 230 }, { type: "firewood", x: 420, y: 630 },
-      { type: "firewood", x: 760, y: 180 }, { type: "firewood", x: 1120, y: 620 },
-      { type: "food", x: 530, y: 300 }, { type: "food", x: 1020, y: 390 },
-      { type: "food", x: 1180, y: 160 }, { type: "medicine", x: 850, y: 610 }
+      { type: "firewood", x: 220, y: 230, covered: true }, { type: "firewood", x: 420, y: 630, covered: true },
+      { type: "firewood", x: 760, y: 180, covered: true }, { type: "firewood", x: 1120, y: 620, covered: true },
+      { type: "food", x: 530, y: 300, covered: true }, { type: "food", x: 1020, y: 390, covered: true },
+      { type: "food", x: 1180, y: 160, covered: true }, { type: "medicine", x: 850, y: 610, covered: true }
     ],
     weather: { windBase: 0.28, windRange: 0.62, blizzardReady: true }
   }

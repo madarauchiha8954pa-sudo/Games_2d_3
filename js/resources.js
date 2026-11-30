@@ -13,7 +13,9 @@ export class ResourceManager {
       x: item.x,
       y: item.y,
       collected: false,
-      pulse: Math.random() * Math.PI * 2
+      pulse: Math.random() * Math.PI * 2,
+      covered: item.covered ?? this.levelId === 2,
+      discovered: !(item.covered ?? this.levelId === 2)
     }));
   }
 
@@ -24,6 +26,10 @@ export class ResourceManager {
       if (resource.collected) continue;
       const current = distance(entity, resource);
       if (current < nearestDistance) {
+        if (resource.covered) {
+          resource.covered = false;
+          resource.discovered = true;
+        }
         nearest = resource;
         nearestDistance = current;
       }
@@ -47,6 +53,12 @@ export class ResourceManager {
       if (resource.collected) continue;
       context.save();
       context.translate(resource.x, resource.y);
+      if (resource.covered) {
+        context.fillStyle = "rgba(235,246,248,0.82)";
+        context.beginPath();
+        context.ellipse(0, 8, 20, 10, 0, 0, Math.PI * 2);
+        context.fill();
+      }
       const pulse = 1 + Math.sin(resource.pulse) * 0.08;
       context.scale(pulse, pulse);
       context.fillStyle = "rgba(255,255,255,0.28)";
