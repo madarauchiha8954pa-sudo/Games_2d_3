@@ -16,6 +16,8 @@ import { WeatherSystem } from "./weather.js";
 import { WindHazard } from "./wind.js";
 import { BlizzardSystem } from "./blizzard.js";
 import { ShelterManager } from "./shelters.js";
+import { AudioSystem } from "./audio.js";
+import { EffectsSystem } from "./effects.js";
 
 const canvas = document.querySelector("#game-canvas");
 const context = canvas.getContext("2d");
@@ -36,6 +38,8 @@ const weather = new WeatherSystem(LEVELS[2].weather);
 const wind = new WindHazard();
 const blizzard = new BlizzardSystem();
 const shelters = new ShelterManager(1);
+const audio = new AudioSystem();
+const effects = new EffectsSystem();
 let levelStatus = "playing";
 function resetLevel(levelId) {
   levelManager.currentLevel = levelId;
@@ -56,6 +60,9 @@ function resetLevel(levelId) {
   wind.reset();
   blizzard.reset();
   shelters.reset(levelId);
+  weather.reset();
+  audio.unlock();
+  effects.reset();
   tutorial.reset();
   levelStatus = "playing";
   state.set("playing");
@@ -88,6 +95,7 @@ engine.update = (dt) => {
     return;
   }
   world.update(dt);
+  effects.update(dt);
   if (levelManager.currentLevel === 2) {
     weather.update(dt);
     wind.update(dt, weather);
@@ -95,6 +103,7 @@ engine.update = (dt) => {
   }
   player.update(dt, input, world, world.obstacles);
   campfire.update(dt);
+  if (campfire.active && Math.random() < dt * 3) effects.addSmoke(campfire.x, campfire.y);
   resources.update(dt);
   survival.update(dt, campfire.active && campfire.contains(player));
   if (levelManager.currentLevel === 2) {
@@ -108,15 +117,24 @@ engine.update = (dt) => {
     const nearbyResource = resources.nearest(player);
     if (nearbyResource) {
       resources.collect(nearbyResource, inventory);
+      effects.addCollection(nearbyResource.x, nearbyResource.y);
+      audio.event("resource");
       tutorial.advance(nearbyResource.type === "firewood" ? "wood" : "consumables");
     }
     if (campfire.contains(player) && inventory.items.firewood > 0) {
       campfire.addFuel(inventory);
+      audio.event("firewood");
       tutorial.advance("fire");
     }
   }
-  if (input.consume("KeyF") && inventory.consume("food", 1)) survival.eat();
-  if (input.consume("KeyM") && inventory.consume("medicine", 1)) survival.heal();
+  if (input.consume("KeyF") && inventory.consume("food", 1)) {
+    survival.eat();
+    audio.event("food");
+  }
+  if (input.consume("KeyM") && inventory.consume("medicine", 1)) {
+    survival.heal();
+    audio.event("medicine");
+  }
   if (levelStatus === "playing" && state.is("playing")) {
     const level = LEVELS[levelManager.currentLevel];
     const enough =
@@ -188,6 +206,7 @@ engine.render = () => {
   campfire.renderFuelBar(context);
   survival.render(context);
   shelters.render(context);
+  effects.render(context);
   if (survival.temperature < 30 || survival.health < 30 || survival.hunger > 75) {
     context.save();
     context.fillStyle = "rgba(120,20,28,0.88)";
