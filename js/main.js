@@ -12,6 +12,7 @@ import { LEVELS } from "./levels.js";
 import { Tutorial } from "./tutorial.js";
 import { GameUI } from "./ui.js";
 import { LevelManager } from "./level-manager.js";
+import { WeatherSystem } from "./weather.js";
 
 const canvas = document.querySelector("#game-canvas");
 const context = canvas.getContext("2d");
@@ -28,6 +29,7 @@ const resources = new ResourceManager(1);
 const tutorial = new Tutorial(LEVELS[1]);
 const levelManager = new LevelManager();
 const ui = new GameUI(canvas, state, input);
+const weather = new WeatherSystem(LEVELS[2].weather);
 let levelStatus = "playing";
 function resetLevel(levelId) {
   levelManager.currentLevel = levelId;
@@ -38,6 +40,13 @@ function resetLevel(levelId) {
   inventory.reset();
   campfire.reset();
   resources.reset(level.resources);
+  world.obstacles = levelId === 2 ? [
+    { x: 120, y: 300, width: 70, height: 130, solid: true, kind: "tree" },
+    { x: 410, y: 230, width: 58, height: 118, solid: true, kind: "tree" },
+    { x: 610, y: 460, width: 100, height: 55, solid: true, kind: "rock" },
+    { x: 920, y: 260, width: 70, height: 130, solid: true, kind: "tree" },
+    { x: 1040, y: 520, width: 90, height: 48, solid: true, kind: "ice" }
+  ] : world.obstacles;
   tutorial.reset();
   levelStatus = "playing";
   state.set("playing");
@@ -70,6 +79,7 @@ engine.update = (dt) => {
     return;
   }
   world.update(dt);
+  if (levelManager.currentLevel === 2) weather.update(dt);
   player.update(dt, input, world, world.obstacles);
   campfire.update(dt);
   resources.update(dt);
@@ -113,6 +123,7 @@ engine.render = () => {
   resources.render(context);
   inventory.render(context);
   tutorial.update(context);
+  if (levelManager.currentLevel === 2) weather.render(context);
   campfire.render(context);
   campfire.renderFuelBar(context);
   survival.render(context);

@@ -15,7 +15,13 @@ export class World {
     this.height = CONFIG.canvas.height;
     this.time = 0;
     this.snow = [];
-    this.obstacles = [
+    this.obstacles = levelId === 2 ? [
+      { x: 120, y: 300, width: 70, height: 130, solid: true, kind: "tree" },
+      { x: 410, y: 230, width: 58, height: 118, solid: true, kind: "tree" },
+      { x: 610, y: 460, width: 100, height: 55, solid: true, kind: "rock" },
+      { x: 920, y: 260, width: 70, height: 130, solid: true, kind: "tree" },
+      { x: 1040, y: 520, width: 90, height: 48, solid: true, kind: "ice" }
+    ] : [
       { x: 150, y: 330, width: 60, height: 110, solid: true, kind: "tree" },
       { x: 710, y: 300, width: 58, height: 118, solid: true, kind: "tree" },
       { x: 860, y: 500, width: 100, height: 55, solid: true, kind: "rock" },
