@@ -51,6 +51,12 @@ canvas.addEventListener("click", (event) => {
     if (y > 366 && y < 424) resetLevel(1);
     if (y > 436 && y < 494 && levelManager.unlockedLevel2) resetLevel(2);
   }
+  if (state.is("paused")) {
+    if (y > 286 && y < 344) state.set("playing");
+    if (y > 356 && y < 414) resetLevel(levelManager.currentLevel);
+    if (y > 426 && y < 484) state.set("menu");
+  }
+  if (state.is("complete") && y > 376 && y < 434) state.set("menu");
 });
 resources.reset([
   { type: "firewood", x: 220, y: 520 }, { type: "firewood", x: 470, y: 350 },
