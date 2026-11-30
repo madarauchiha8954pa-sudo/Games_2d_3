@@ -25,7 +25,9 @@ export class World {
       { x: 150, y: 330, width: 60, height: 110, solid: true, kind: "tree" },
       { x: 710, y: 300, width: 58, height: 118, solid: true, kind: "tree" },
       { x: 860, y: 500, width: 100, height: 55, solid: true, kind: "rock" },
-      { x: 480, y: 210, width: 90, height: 48, solid: true, kind: "ice" }
+      { x: 480, y: 210, width: 90, height: 48, solid: true, kind: "ice" },
+      { x: 895, y: 100, width: 240, height: 260, solid: true, kind: "house" },
+      { x: 612, y: 470, width: 56, height: 48, solid: true, kind: "fire" }
     ];
     const random = seededRandom(levelId * 919);
     for (let i = 0; i < 100; i++) {

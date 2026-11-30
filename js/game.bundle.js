@@ -108,7 +108,9 @@
         { x: 150, y: 330, width: 60, height: 110, solid: true, kind: "tree" },
         { x: 710, y: 300, width: 58, height: 118, solid: true, kind: "tree" },
         { x: 860, y: 500, width: 100, height: 55, solid: true, kind: "rock" },
-        { x: 480, y: 210, width: 90, height: 48, solid: true, kind: "ice" }
+        { x: 480, y: 210, width: 90, height: 48, solid: true, kind: "ice" },
+        { x: 895, y: 100, width: 240, height: 260, solid: true, kind: "house" },
+        { x: 612, y: 470, width: 56, height: 48, solid: true, kind: "fire" }
       ];
       const random = seededRandom(levelId * 919);
       for (let i = 0; i < 100; i++) {
@@ -1201,7 +1203,14 @@
       { x: 610, y: 460, width: 100, height: 55, solid: true, kind: "rock" },
       { x: 920, y: 260, width: 70, height: 130, solid: true, kind: "tree" },
       { x: 1040, y: 520, width: 90, height: 48, solid: true, kind: "ice" }
-    ] : world.obstacles;
+    ] : [
+      { x: 150, y: 330, width: 60, height: 110, solid: true, kind: "tree" },
+      { x: 710, y: 300, width: 58, height: 118, solid: true, kind: "tree" },
+      { x: 860, y: 500, width: 100, height: 55, solid: true, kind: "rock" },
+      { x: 480, y: 210, width: 90, height: 48, solid: true, kind: "ice" },
+      { x: 895, y: 100, width: 240, height: 260, solid: true, kind: "house" },
+      { x: 612, y: 470, width: 56, height: 48, solid: true, kind: "fire" }
+    ];
     wind.reset();
     blizzard.reset();
     shelters.reset(levelId);
@@ -1249,10 +1258,12 @@
       blizzard.update(dt, weather.current);
     }
     player.update(dt, input, world, world.obstacles);
+    if (levelManager.currentLevel === 1 && player.moving) tutorial.advance("move");
     campfire.update(dt);
     if (campfire.active && Math.random() < dt * 3) effects.addSmoke(campfire.x, campfire.y);
     resources.update(dt);
     survival.update(dt, campfire.active && campfire.contains(player));
+    if (levelManager.currentLevel === 1 && survival.temperature < 36) tutorial.advance("temperature");
     if (levelManager.currentLevel === 2) {
       const windLoss = wind.exposureTemperatureLoss(player, world.obstacles);
       const shelter = shelters.contains(player);
@@ -1371,7 +1382,7 @@
   window.addEventListener("load", () => {
     window.setTimeout(() => {
       loadingScreen.classList.add("hidden");
-      state.set("boot");
+      state.set("menu");
     }, 900);
   });
 })();
