@@ -15,6 +15,7 @@ import { LevelManager } from "./level-manager.js";
 import { WeatherSystem } from "./weather.js";
 import { WindHazard } from "./wind.js";
 import { BlizzardSystem } from "./blizzard.js";
+import { ShelterManager } from "./shelters.js";
 
 const canvas = document.querySelector("#game-canvas");
 const context = canvas.getContext("2d");
@@ -34,6 +35,7 @@ const ui = new GameUI(canvas, state, input);
 const weather = new WeatherSystem(LEVELS[2].weather);
 const wind = new WindHazard();
 const blizzard = new BlizzardSystem();
+const shelters = new ShelterManager(1);
 let levelStatus = "playing";
 function resetLevel(levelId) {
   levelManager.currentLevel = levelId;
@@ -53,6 +55,7 @@ function resetLevel(levelId) {
   ] : world.obstacles;
   wind.reset();
   blizzard.reset();
+  shelters.reset(levelId);
   tutorial.reset();
   levelStatus = "playing";
   state.set("playing");
@@ -96,8 +99,10 @@ engine.update = (dt) => {
   survival.update(dt, campfire.active && campfire.contains(player));
   if (levelManager.currentLevel === 2) {
     const windLoss = wind.exposureTemperatureLoss(player, world.obstacles);
+    const shelter = shelters.contains(player);
+    const shelterMultiplier = shelter ? 0.22 : 1;
     survival.temperature = Math.max(0, survival.temperature -
-      windLoss * blizzard.exposureMultiplier * dt);
+      windLoss * blizzard.exposureMultiplier * shelterMultiplier * dt);
   }
   if (input.consume("KeyE")) {
     const nearbyResource = resources.nearest(player);
@@ -110,6 +115,8 @@ engine.update = (dt) => {
       tutorial.advance("fire");
     }
   }
+  if (input.consume("KeyF") && inventory.consume("food", 1)) survival.eat();
+  if (input.consume("KeyM") && inventory.consume("medicine", 1)) survival.heal();
   if (levelStatus === "playing" && state.is("playing")) {
     const level = LEVELS[levelManager.currentLevel];
     const enough =
@@ -152,6 +159,17 @@ engine.render = () => {
   campfire.render(context);
   campfire.renderFuelBar(context);
   survival.render(context);
+  shelters.render(context);
+  if (survival.temperature < 30 || survival.health < 30 || survival.hunger > 75) {
+    context.save();
+    context.fillStyle = "rgba(120,20,28,0.88)";
+    context.fillRect(460, 78, 360, 42);
+    context.textAlign = "center";
+    context.fillStyle = "#fff0f0";
+    context.font = "bold 16px Trebuchet MS";
+    context.fillText("SURVIVAL DANGER - WARM UP", 640, 104);
+    context.restore();
+  }
   if (state.is("paused")) ui.renderPause(context);
   if (state.is("complete")) ui.renderCompletion(context, LEVELS[levelManager.currentLevel].name);
 };
