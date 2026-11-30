@@ -173,13 +173,27 @@
           context2.closePath();
           context2.fill();
         } else {
-          context2.fillStyle = "#bfe4ec";
-          context2.beginPath();
-          context2.moveTo(obstacle.x, obstacle.y + obstacle.height);
-          context2.lineTo(obstacle.x + 25, obstacle.y);
-          context2.lineTo(obstacle.x + obstacle.width, obstacle.y + obstacle.height);
-          context2.closePath();
-          context2.fill();
+          if (obstacle.kind === "house") {
+            context2.fillStyle = "#5e7d88";
+            context2.fillRect(obstacle.x, obstacle.y + 55, obstacle.width, obstacle.height - 55);
+            context2.fillStyle = "#7d9aa3";
+            context2.beginPath();
+            context2.moveTo(obstacle.x - 20, obstacle.y + 65);
+            context2.lineTo(obstacle.x + obstacle.width / 2, obstacle.y);
+            context2.lineTo(obstacle.x + obstacle.width + 20, obstacle.y + 65);
+            context2.closePath();
+            context2.fill();
+            context2.fillStyle = "#263b43";
+            context2.fillRect(obstacle.x + obstacle.width / 2 - 25, obstacle.y + 150, 50, obstacle.height - 150);
+          } else {
+            context2.fillStyle = "#bfe4ec";
+            context2.beginPath();
+            context2.moveTo(obstacle.x, obstacle.y + obstacle.height);
+            context2.lineTo(obstacle.x + 25, obstacle.y);
+            context2.lineTo(obstacle.x + obstacle.width, obstacle.y + obstacle.height);
+            context2.closePath();
+            context2.fill();
+          }
         }
         context2.restore();
       }
@@ -192,19 +206,6 @@
     }
     renderCamp(context2) {
       context2.save();
-      context2.fillStyle = "#4e6972";
-      context2.fillRect(920, 182, 190, 180);
-      context2.fillStyle = "#6f8d95";
-      context2.beginPath();
-      context2.moveTo(895, 190);
-      context2.lineTo(1015, 100);
-      context2.lineTo(1135, 190);
-      context2.closePath();
-      context2.fill();
-      context2.fillStyle = "#2d434a";
-      context2.fillRect(995, 255, 50, 107);
-      context2.fillStyle = "rgba(255,255,255,0.45)";
-      context2.fillRect(932, 215, 42, 35);
       context2.restore();
     }
   };
@@ -518,14 +519,17 @@
   var Inventory = class {
     constructor() {
       this.items = { firewood: 0, food: 0, medicine: 0 };
+      this.collected = { firewood: 0, food: 0, medicine: 0 };
     }
     reset() {
       this.items = { firewood: 0, food: 0, medicine: 0 };
+      this.collected = { firewood: 0, food: 0, medicine: 0 };
     }
     add(type, amount = 1) {
       if (!(type in this.items)) return false;
       if (this.items[type] >= CONFIG.resources.inventoryLimit) return false;
       this.items[type] = Math.min(CONFIG.resources.inventoryLimit, this.items[type] + amount);
+      this.collected[type] = (this.collected[type] || 0) + amount;
       return true;
     }
     consume(type, amount = 1) {
@@ -807,6 +811,19 @@
         context2.fillText(`Blizzard: ${blizzard2.state.toUpperCase()}, ESC: Pause`, 350, 128);
       }
       context2.restore();
+    }
+    renderFailure(context2, reason) {
+      context2.fillStyle = "rgba(25,8,10,0.88)";
+      context2.fillRect(0, 0, this.canvas.width, this.canvas.height);
+      context2.textAlign = "center";
+      context2.fillStyle = "#f05d67";
+      context2.font = "bold 58px Trebuchet MS";
+      context2.fillText("SURVIVAL FAILED", 640, 230);
+      context2.fillStyle = "#eaf4f6";
+      context2.font = "22px Trebuchet MS";
+      context2.fillText(reason, 640, 285);
+      this.drawButton(context2, 640, 360, "RESTART LEVEL", true);
+      this.drawButton(context2, 640, 430, "MAIN MENU", true);
     }
     renderPause(context2) {
       context2.fillStyle = "rgba(3,14,20,0.72)";
@@ -1234,7 +1251,14 @@
       if (y > 356 && y < 414) resetLevel(levelManager.currentLevel);
       if (y > 426 && y < 484) state.set("menu");
     }
-    if (state.is("complete") && y > 376 && y < 434) state.set("menu");
+    if (state.is("complete") && y > 376 && y < 434) {
+      levelManager.complete(levelManager.currentLevel);
+      state.set("menu");
+    }
+    if (state.is("failed")) {
+      if (y > 326 && y < 394) resetLevel(levelManager.currentLevel);
+      if (y > 396 && y < 464) state.set("menu");
+    }
   });
   resources.reset([
     { type: "firewood", x: 220, y: 520 },
@@ -1246,7 +1270,7 @@
   ]);
   var engine = new GameEngine(canvas, context, state);
   engine.update = (dt) => {
-    if (state.is("menu") || state.is("paused") || state.is("complete")) {
+    if (state.is("menu") || state.is("paused") || state.is("complete") || state.is("failed")) {
       input.endFrame();
       return;
     }
@@ -1294,14 +1318,17 @@
     }
     if (levelStatus === "playing" && state.is("playing")) {
       const level = LEVELS[levelManager.currentLevel];
-      const enough = inventory.items.firewood >= level.firewoodRequired && inventory.items.food >= level.foodRequired && inventory.items.medicine >= level.medicineRequired && survival.temperature >= 30;
+      const enough = inventory.collected.firewood >= level.firewoodRequired && inventory.collected.food >= level.foodRequired && inventory.collected.medicine >= level.medicineRequired && survival.temperature >= 30;
       const reachedDestination = level.destination ? Math.hypot(player.x - level.destination.x, player.y - level.destination.y) <= level.destination.radius : true;
       if (enough && reachedDestination) {
         levelStatus = "complete";
         levelManager.complete(levelManager.currentLevel);
         state.set("complete");
       }
-      if (survival.health <= 0 || survival.temperature <= 0) levelStatus = "failed";
+      if (survival.health <= 0 || survival.temperature <= 0) {
+        levelStatus = "failed";
+        state.set("failed");
+      }
     }
     input.endFrame();
   };
@@ -1370,6 +1397,10 @@
     }
     if (state.is("paused")) ui.renderPause(context);
     if (state.is("complete")) ui.renderCompletion(context, LEVELS[levelManager.currentLevel].name);
+    if (state.is("failed")) {
+      const reason = survival.temperature <= 0 ? "Body temperature reached a critical zero." : "Health reached zero.";
+      ui.renderFailure(context, reason);
+    }
   };
   window.addEventListener("keydown", (event) => {
     if (event.code === "Escape") {

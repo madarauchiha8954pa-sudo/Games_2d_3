@@ -88,7 +88,14 @@ canvas.addEventListener("click", (event) => {
     if (y > 356 && y < 414) resetLevel(levelManager.currentLevel);
     if (y > 426 && y < 484) state.set("menu");
   }
-  if (state.is("complete") && y > 376 && y < 434) state.set("menu");
+  if (state.is("complete") && y > 376 && y < 434) {
+    levelManager.complete(levelManager.currentLevel);
+    state.set("menu");
+  }
+  if (state.is("failed")) {
+    if (y > 326 && y < 394) resetLevel(levelManager.currentLevel);
+    if (y > 396 && y < 464) state.set("menu");
+  }
 });
 resources.reset([
   { type: "firewood", x: 220, y: 520 }, { type: "firewood", x: 470, y: 350 },
@@ -97,7 +104,7 @@ resources.reset([
 ]);
 const engine = new GameEngine(canvas, context, state);
 engine.update = (dt) => {
-  if (state.is("menu") || state.is("paused") || state.is("complete")) {
+  if (state.is("menu") || state.is("paused") || state.is("complete") || state.is("failed")) {
     input.endFrame();
     return;
   }
@@ -147,9 +154,9 @@ engine.update = (dt) => {
   if (levelStatus === "playing" && state.is("playing")) {
     const level = LEVELS[levelManager.currentLevel];
     const enough =
-      inventory.items.firewood >= level.firewoodRequired &&
-      inventory.items.food >= level.foodRequired &&
-      inventory.items.medicine >= level.medicineRequired &&
+      inventory.collected.firewood >= level.firewoodRequired &&
+      inventory.collected.food >= level.foodRequired &&
+      inventory.collected.medicine >= level.medicineRequired &&
       survival.temperature >= 30;
     const reachedDestination = level.destination
       ? Math.hypot(player.x - level.destination.x, player.y - level.destination.y) <= level.destination.radius
@@ -159,7 +166,10 @@ engine.update = (dt) => {
       levelManager.complete(levelManager.currentLevel);
       state.set("complete");
     }
-    if (survival.health <= 0 || survival.temperature <= 0) levelStatus = "failed";
+    if (survival.health <= 0 || survival.temperature <= 0) {
+      levelStatus = "failed";
+      state.set("failed");
+    }
   }
   input.endFrame();
 };
@@ -228,6 +238,12 @@ engine.render = () => {
   }
   if (state.is("paused")) ui.renderPause(context);
   if (state.is("complete")) ui.renderCompletion(context, LEVELS[levelManager.currentLevel].name);
+  if (state.is("failed")) {
+    const reason = survival.temperature <= 0
+      ? "Body temperature reached a critical zero."
+      : "Health reached zero.";
+    ui.renderFailure(context, reason);
+  }
 };
 
 window.addEventListener("keydown", (event) => {

@@ -65,6 +65,20 @@ export class GameUI {
     context.restore();
   }
 
+  renderFailure(context, reason) {
+    context.fillStyle = "rgba(25,8,10,0.88)";
+    context.fillRect(0, 0, this.canvas.width, this.canvas.height);
+    context.textAlign = "center";
+    context.fillStyle = "#f05d67";
+    context.font = "bold 58px Trebuchet MS";
+    context.fillText("SURVIVAL FAILED", 640, 230);
+    context.fillStyle = "#eaf4f6";
+    context.font = "22px Trebuchet MS";
+    context.fillText(reason, 640, 285);
+    this.drawButton(context, 640, 360, "RESTART LEVEL", true);
+    this.drawButton(context, 640, 430, "MAIN MENU", true);
+  }
+
   renderPause(context) {
     context.fillStyle = "rgba(3,14,20,0.72)";
     context.fillRect(0, 0, this.canvas.width, this.canvas.height);

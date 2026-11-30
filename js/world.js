@@ -94,6 +94,19 @@ export class World {
         context.closePath();
         context.fill();
       } else {
+        if (obstacle.kind === "house") {
+          context.fillStyle = "#5e7d88";
+          context.fillRect(obstacle.x, obstacle.y + 55, obstacle.width, obstacle.height - 55);
+          context.fillStyle = "#7d9aa3";
+          context.beginPath();
+          context.moveTo(obstacle.x - 20, obstacle.y + 65);
+          context.lineTo(obstacle.x + obstacle.width / 2, obstacle.y);
+          context.lineTo(obstacle.x + obstacle.width + 20, obstacle.y + 65);
+          context.closePath();
+          context.fill();
+          context.fillStyle = "#263b43";
+          context.fillRect(obstacle.x + obstacle.width / 2 - 25, obstacle.y + 150, 50, obstacle.height - 150);
+        } else {
         context.fillStyle = "#bfe4ec";
         context.beginPath();
         context.moveTo(obstacle.x, obstacle.y + obstacle.height);
@@ -101,6 +114,7 @@ export class World {
         context.lineTo(obstacle.x + obstacle.width, obstacle.y + obstacle.height);
         context.closePath();
         context.fill();
+        }
       }
       context.restore();
     }
@@ -114,19 +128,6 @@ export class World {
 
   renderCamp(context) {
     context.save();
-    context.fillStyle = "#4e6972";
-    context.fillRect(920, 182, 190, 180);
-    context.fillStyle = "#6f8d95";
-    context.beginPath();
-    context.moveTo(895, 190);
-    context.lineTo(1015, 100);
-    context.lineTo(1135, 190);
-    context.closePath();
-    context.fill();
-    context.fillStyle = "#2d434a";
-    context.fillRect(995, 255, 50, 107);
-    context.fillStyle = "rgba(255,255,255,0.45)";
-    context.fillRect(932, 215, 42, 35);
     context.restore();
   }
 }

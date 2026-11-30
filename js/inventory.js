@@ -3,14 +3,17 @@ import { CONFIG } from "./config.js";
 export class Inventory {
   constructor() {
     this.items = { firewood: 0, food: 0, medicine: 0 };
+    this.collected = { firewood: 0, food: 0, medicine: 0 };
   }
   reset() {
     this.items = { firewood: 0, food: 0, medicine: 0 };
+    this.collected = { firewood: 0, food: 0, medicine: 0 };
   }
   add(type, amount = 1) {
     if (!(type in this.items)) return false;
     if (this.items[type] >= CONFIG.resources.inventoryLimit) return false;
     this.items[type] = Math.min(CONFIG.resources.inventoryLimit, this.items[type] + amount);
+    this.collected[type] = (this.collected[type] || 0) + amount;
     return true;
   }
   consume(type, amount = 1) {
