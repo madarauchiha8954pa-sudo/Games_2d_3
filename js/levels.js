@@ -20,6 +20,7 @@ export const LEVELS = {
     firewoodRequired: 4,
     foodRequired: 3,
     medicineRequired: 1,
+    destination: { x: 1180, y: 540, radius: 62 },
     resources: [
       { type: "firewood", x: 220, y: 230, covered: true }, { type: "firewood", x: 420, y: 630, covered: true },
       { type: "firewood", x: 760, y: 180, covered: true }, { type: "firewood", x: 1120, y: 620, covered: true },

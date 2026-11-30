@@ -124,7 +124,10 @@ engine.update = (dt) => {
       inventory.items.food >= level.foodRequired &&
       inventory.items.medicine >= level.medicineRequired &&
       survival.temperature >= 30;
-    if (enough) {
+    const reachedDestination = level.destination
+      ? Math.hypot(player.x - level.destination.x, player.y - level.destination.y) <= level.destination.radius
+      : true;
+    if (enough && reachedDestination) {
       levelStatus = "complete";
       levelManager.complete(levelManager.currentLevel);
       state.set("complete");
@@ -143,6 +146,22 @@ engine.render = () => {
   collision.renderDebug(context, player, world.obstacles);
   player.render(context);
   resources.render(context);
+  if (levelManager.currentLevel === 2) {
+    const destination = LEVELS[2].destination;
+    context.save();
+    context.strokeStyle = "#ffd66b";
+    context.lineWidth = 5;
+    context.setLineDash([12, 8]);
+    context.beginPath();
+    context.arc(destination.x, destination.y, destination.radius, 0, Math.PI * 2);
+    context.stroke();
+    context.setLineDash([]);
+    context.fillStyle = "#ffd66b";
+    context.font = "bold 13px Trebuchet MS";
+    context.textAlign = "center";
+    context.fillText("SURVIVAL BEACON", destination.x, destination.y - 78);
+    context.restore();
+  }
   inventory.render(context);
   tutorial.update(context);
   if (levelManager.currentLevel === 2) {
