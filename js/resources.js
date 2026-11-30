@@ -1,4 +1,4 @@
-import { rectanglesOverlap, distance } from "./collision.js";
+import { distance } from "./collision.js";
 
 export class ResourceManager {
   constructor(levelId = 1) {

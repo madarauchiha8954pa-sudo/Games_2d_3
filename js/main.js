@@ -8,6 +8,7 @@ import { SurvivalStatus } from "./survival.js";
 import { Campfire } from "./campfire.js";
 import { Inventory } from "./inventory.js";
 import { ResourceManager } from "./resources.js";
+import { LEVELS } from "./levels.js";
 
 const canvas = document.querySelector("#game-canvas");
 const context = canvas.getContext("2d");
