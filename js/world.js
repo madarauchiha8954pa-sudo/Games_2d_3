@@ -15,6 +15,12 @@ export class World {
     this.height = CONFIG.canvas.height;
     this.time = 0;
     this.snow = [];
+    this.obstacles = [
+      { x: 150, y: 330, width: 60, height: 110, solid: true, kind: "tree" },
+      { x: 710, y: 300, width: 58, height: 118, solid: true, kind: "tree" },
+      { x: 860, y: 500, width: 100, height: 55, solid: true, kind: "rock" },
+      { x: 480, y: 210, width: 90, height: 48, solid: true, kind: "ice" }
+    ];
     const random = seededRandom(levelId * 919);
     for (let i = 0; i < 100; i++) {
       this.snow.push({
@@ -56,6 +62,40 @@ export class World {
     context.fill();
 
     this.renderCamp(context);
+    for (const obstacle of this.obstacles) {
+      context.save();
+      if (obstacle.kind === "tree") {
+        context.fillStyle = "#4b3328";
+        context.fillRect(obstacle.x + 24, obstacle.y + 48, 12, obstacle.height - 48);
+        for (let i = 0; i < 3; i++) {
+          context.fillStyle = i % 2 ? "#668b85" : "#7fa49b";
+          context.beginPath();
+          context.moveTo(obstacle.x + obstacle.width / 2, obstacle.y + i * 28);
+          context.lineTo(obstacle.x - 12, obstacle.y + 70 + i * 25);
+          context.lineTo(obstacle.x + obstacle.width + 12, obstacle.y + 70 + i * 25);
+          context.closePath();
+          context.fill();
+        }
+      } else if (obstacle.kind === "rock") {
+        context.fillStyle = "#7f969b";
+        context.beginPath();
+        context.moveTo(obstacle.x, obstacle.y + obstacle.height);
+        context.lineTo(obstacle.x + 15, obstacle.y + 8);
+        context.lineTo(obstacle.x + 70, obstacle.y);
+        context.lineTo(obstacle.x + obstacle.width, obstacle.y + obstacle.height);
+        context.closePath();
+        context.fill();
+      } else {
+        context.fillStyle = "#bfe4ec";
+        context.beginPath();
+        context.moveTo(obstacle.x, obstacle.y + obstacle.height);
+        context.lineTo(obstacle.x + 25, obstacle.y);
+        context.lineTo(obstacle.x + obstacle.width, obstacle.y + obstacle.height);
+        context.closePath();
+        context.fill();
+      }
+      context.restore();
+    }
     for (const flake of this.snow) {
       context.fillStyle = "rgba(255,255,255,0.82)";
       context.beginPath();
