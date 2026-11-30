@@ -14,6 +14,7 @@ import { GameUI } from "./ui.js";
 import { LevelManager } from "./level-manager.js";
 import { WeatherSystem } from "./weather.js";
 import { WindHazard } from "./wind.js";
+import { BlizzardSystem } from "./blizzard.js";
 
 const canvas = document.querySelector("#game-canvas");
 const context = canvas.getContext("2d");
@@ -32,6 +33,7 @@ const levelManager = new LevelManager();
 const ui = new GameUI(canvas, state, input);
 const weather = new WeatherSystem(LEVELS[2].weather);
 const wind = new WindHazard();
+const blizzard = new BlizzardSystem();
 let levelStatus = "playing";
 function resetLevel(levelId) {
   levelManager.currentLevel = levelId;
@@ -50,6 +52,7 @@ function resetLevel(levelId) {
     { x: 1040, y: 520, width: 90, height: 48, solid: true, kind: "ice" }
   ] : world.obstacles;
   wind.reset();
+  blizzard.reset();
   tutorial.reset();
   levelStatus = "playing";
   state.set("playing");
@@ -85,6 +88,7 @@ engine.update = (dt) => {
   if (levelManager.currentLevel === 2) {
     weather.update(dt);
     wind.update(dt, weather);
+    blizzard.update(dt, weather.current);
   }
   player.update(dt, input, world, world.obstacles);
   campfire.update(dt);
@@ -92,7 +96,8 @@ engine.update = (dt) => {
   survival.update(dt, campfire.active && campfire.contains(player));
   if (levelManager.currentLevel === 2) {
     const windLoss = wind.exposureTemperatureLoss(player, world.obstacles);
-    survival.temperature = Math.max(0, survival.temperature - windLoss * dt);
+    survival.temperature = Math.max(0, survival.temperature -
+      windLoss * blizzard.exposureMultiplier * dt);
   }
   if (input.consume("KeyE")) {
     const nearbyResource = resources.nearest(player);
@@ -136,6 +141,13 @@ engine.render = () => {
   if (levelManager.currentLevel === 2) {
     weather.render(context);
     wind.render(context);
+    blizzard.render(context);
+    if (blizzard.visibility < 1) {
+      context.save();
+      context.fillStyle = `rgba(225,238,242,${(1 - blizzard.visibility) * 0.42})`;
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.restore();
+    }
   }
   campfire.render(context);
   campfire.renderFuelBar(context);
