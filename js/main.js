@@ -10,11 +10,13 @@ import { Inventory } from "./inventory.js";
 import { ResourceManager } from "./resources.js";
 import { LEVELS } from "./levels.js";
 import { Tutorial } from "./tutorial.js";
+import { GameUI } from "./ui.js";
+import { LevelManager } from "./level-manager.js";
 
 const canvas = document.querySelector("#game-canvas");
 const context = canvas.getContext("2d");
 const loadingScreen = document.querySelector("#loading-screen");
-const state = new StateManager("loading");
+const state = new StateManager("menu");
 const world = new World(1);
 const input = new InputManager();
 const player = new Player(330, 520);
@@ -24,6 +26,32 @@ const campfire = new Campfire(640, 500);
 const inventory = new Inventory();
 const resources = new ResourceManager(1);
 const tutorial = new Tutorial(LEVELS[1]);
+const levelManager = new LevelManager();
+const ui = new GameUI(canvas, state, input);
+let levelStatus = "playing";
+function resetLevel(levelId) {
+  levelManager.currentLevel = levelId;
+  const level = LEVELS[levelId];
+  player.x = level.player.x;
+  player.y = level.player.y;
+  survival.reset();
+  inventory.reset();
+  campfire.reset();
+  resources.reset(level.resources);
+  tutorial.reset();
+  levelStatus = "playing";
+  state.set("playing");
+}
+
+canvas.addEventListener("click", (event) => {
+  const rect = canvas.getBoundingClientRect();
+  const y = (event.clientY - rect.top) * canvas.height / rect.height;
+  if (state.is("menu")) {
+    if (y > 296 && y < 354) resetLevel(1);
+    if (y > 366 && y < 424) resetLevel(1);
+    if (y > 436 && y < 494 && levelManager.unlockedLevel2) resetLevel(2);
+  }
+});
 resources.reset([
   { type: "firewood", x: 220, y: 520 }, { type: "firewood", x: 470, y: 350 },
   { type: "firewood", x: 760, y: 590 }, { type: "food", x: 980, y: 570 },
@@ -31,6 +59,10 @@ resources.reset([
 ]);
 const engine = new GameEngine(canvas, context, state);
 engine.update = (dt) => {
+  if (state.is("menu") || state.is("paused") || state.is("complete")) {
+    input.endFrame();
+    return;
+  }
   world.update(dt);
   player.update(dt, input, world, world.obstacles);
   campfire.update(dt);
@@ -47,9 +79,28 @@ engine.update = (dt) => {
       tutorial.advance("fire");
     }
   }
+  if (levelStatus === "playing" && state.is("playing")) {
+    const level = LEVELS[levelManager.currentLevel];
+    const enough =
+      inventory.items.firewood >= level.firewoodRequired &&
+      inventory.items.food >= level.foodRequired &&
+      inventory.items.medicine >= level.medicineRequired &&
+      survival.temperature >= 30;
+    if (enough) {
+      levelStatus = "complete";
+      levelManager.complete(levelManager.currentLevel);
+      state.set("complete");
+    }
+    if (survival.health <= 0 || survival.temperature <= 0) levelStatus = "failed";
+  }
   input.endFrame();
 };
 engine.render = () => {
+  if (state.is("menu")) {
+    world.render(context);
+    ui.renderMainMenu(context, levelManager.unlockedLevel2);
+    return;
+  }
   world.render(context);
   collision.renderDebug(context, player, world.obstacles);
   player.render(context);
@@ -59,7 +110,16 @@ engine.render = () => {
   campfire.render(context);
   campfire.renderFuelBar(context);
   survival.render(context);
+  if (state.is("paused")) ui.renderPause(context);
+  if (state.is("complete")) ui.renderCompletion(context, LEVELS[levelManager.currentLevel].name);
 };
+
+window.addEventListener("keydown", (event) => {
+  if (event.code === "Escape") {
+    if (state.is("playing")) state.set("paused");
+    else if (state.is("paused")) state.set("playing");
+  }
+});
 engine.start();
 
 window.Frostbound = { canvas, context, state };
