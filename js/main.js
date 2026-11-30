@@ -9,6 +9,7 @@ import { Campfire } from "./campfire.js";
 import { Inventory } from "./inventory.js";
 import { ResourceManager } from "./resources.js";
 import { LEVELS } from "./levels.js";
+import { Tutorial } from "./tutorial.js";
 
 const canvas = document.querySelector("#game-canvas");
 const context = canvas.getContext("2d");
@@ -22,6 +23,7 @@ const survival = new SurvivalStatus();
 const campfire = new Campfire(640, 500);
 const inventory = new Inventory();
 const resources = new ResourceManager(1);
+const tutorial = new Tutorial(LEVELS[1]);
 resources.reset([
   { type: "firewood", x: 220, y: 520 }, { type: "firewood", x: 470, y: 350 },
   { type: "firewood", x: 760, y: 590 }, { type: "food", x: 980, y: 570 },
@@ -36,7 +38,14 @@ engine.update = (dt) => {
   survival.update(dt, campfire.active && campfire.contains(player));
   if (input.consume("KeyE")) {
     const nearbyResource = resources.nearest(player);
-    if (nearbyResource) resources.collect(nearbyResource, inventory);
+    if (nearbyResource) {
+      resources.collect(nearbyResource, inventory);
+      tutorial.advance(nearbyResource.type === "firewood" ? "wood" : "consumables");
+    }
+    if (campfire.contains(player) && inventory.items.firewood > 0) {
+      campfire.addFuel(inventory);
+      tutorial.advance("fire");
+    }
   }
   input.endFrame();
 };
@@ -46,6 +55,7 @@ engine.render = () => {
   player.render(context);
   resources.render(context);
   inventory.render(context);
+  tutorial.update(context);
   campfire.render(context);
   campfire.renderFuelBar(context);
   survival.render(context);
